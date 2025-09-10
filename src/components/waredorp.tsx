@@ -35,7 +35,6 @@ const WardrobeScene: React.FC = () => {
         drawer3: 0,
     })
 
-    // Animation function for doors
     const animateDoor = useCallback((door: THREE.Group, isOpen: boolean, isLeft: boolean) => {
         if (!door) return
 
@@ -153,7 +152,7 @@ const WardrobeScene: React.FC = () => {
 
     const handleMouseMove = useCallback((event: MouseEvent) => {
         const now = Date.now()
-        if (now - lastFrameTime.current < 32) return 
+        if (now - lastFrameTime.current < 32) return
         lastFrameTime.current = now
 
         const rect = mountRef.current?.getBoundingClientRect()
@@ -254,16 +253,16 @@ const WardrobeScene: React.FC = () => {
         cameraRef.current = camera
 
         const renderer = new THREE.WebGLRenderer({
-            antialias: window.devicePixelRatio <= 1, 
-            alpha: false, 
+            antialias: window.devicePixelRatio <= 1,
+            alpha: false,
             powerPreference: "high-performance",
-            stencil: false, 
+            stencil: false,
             depth: true,
         })
         renderer.setSize(window.innerWidth, window.innerHeight)
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
         renderer.shadowMap.enabled = true
-        renderer.shadowMap.type = THREE.PCFShadowMap 
+        renderer.shadowMap.type = THREE.PCFShadowMap
         renderer.outputColorSpace = THREE.SRGBColorSpace
         renderer.toneMapping = THREE.ACESFilmicToneMapping
         renderer.toneMappingExposure = 1.2
@@ -337,8 +336,8 @@ const WardrobeScene: React.FC = () => {
         wardrobe.receiveShadow = true
         scene.add(wardrobe)
 
-        const doorGeometry = createOptimizedGeometry("box", 2.8, 5.5, 0.15)
-        const panelGeometry = createOptimizedGeometry("box", 2.2, 4.5, 0.05)
+        const doorGeometry = createOptimizedGeometry("box", 2.6, 5.5, 0.15)
+        const panelGeometry = createOptimizedGeometry("box", 2, 5, 0.05)
         const handleGeometry = createOptimizedGeometry("cylinder", 0.03, 0.03, 0.3)
 
         const leftDoorGroup = new THREE.Group()
@@ -360,7 +359,7 @@ const WardrobeScene: React.FC = () => {
         leftDoorGroup.add(leftDoor)
         leftDoorGroup.add(leftPanel)
         leftDoorGroup.add(leftHandle)
-        leftDoorGroup.position.set(-3, 3, -1.1)
+        leftDoorGroup.position.set(-2.8, 3, -1.05)
         wardrobeDoorLeftRef.current = leftDoorGroup
         scene.add(leftDoorGroup)
 
@@ -383,7 +382,7 @@ const WardrobeScene: React.FC = () => {
         rightDoorGroup.add(rightDoor)
         rightDoorGroup.add(rightPanel)
         rightDoorGroup.add(rightHandle)
-        rightDoorGroup.position.set(3, 3, -1.1)
+        rightDoorGroup.position.set(2.8, 3, -1.05)
         wardrobeDoorRightRef.current = rightDoorGroup
         scene.add(rightDoorGroup)
 
@@ -484,7 +483,7 @@ const WardrobeScene: React.FC = () => {
         const pointLight = new THREE.PointLight(0xfff4e6, isLightOn ? 15.0 : 0, 60)
         pointLight.position.set(0, 8.5, 0)
         pointLight.castShadow = true
-        pointLight.shadow.mapSize.width = 1024 
+        pointLight.shadow.mapSize.width = 1024
         pointLight.shadow.mapSize.height = 1024
         pointLight.shadow.camera.near = 0.5
         pointLight.shadow.camera.far = 60
@@ -579,8 +578,8 @@ const WardrobeScene: React.FC = () => {
     useEffect(() => {
         if (bulbLightRef.current && bulbMeshRef.current) {
             if (isLightOn) {
-                bulbLightRef.current.intensity = 15.0 
-                    ; (bulbMeshRef.current.material as THREE.MeshPhongMaterial).emissive.setHex(0xffff66) 
+                bulbLightRef.current.intensity = 15.0
+                    ; (bulbMeshRef.current.material as THREE.MeshPhongMaterial).emissive.setHex(0xffff66)
                     ; (bulbMeshRef.current.material as THREE.MeshPhongMaterial).color.setHex(0xfff8dc)
             } else {
                 bulbLightRef.current.intensity = 0
@@ -600,6 +599,93 @@ const WardrobeScene: React.FC = () => {
     return (
         <div className="w-full h-screen relative overflow-hidden bg-gray-800">
             <div ref={mountRef} className="w-full h-full cursor-none" />
+
+            <div className="fixed top-4 right-4 z-40 bg-white border border-black rounded-sm p-3 shadow-lg">
+                <h3 className="text-black font-semibold text-base mb-2 text-center">Wardrobe Controls</h3>
+
+                <div className="mb-3">
+                    <h4 className="text-black text-xs font-medium mb-2 uppercase tracking-wide">Doors</h4>
+                    <div className="space-y-2">
+                        <button
+                            onClick={() => {
+                                setLeftDoorOpen(prev => {
+                                    const newState = !prev
+                                    animateDoor(wardrobeDoorLeftRef.current!, newState, true)
+                                    return newState
+                                })
+                            }}
+                            className="w-full px-3 py-2 rounded-sm font-medium transition-all duration-200 cursor-pointer bg-black text-white hover:bg-gray-800 border border-black"
+                        >
+                            {leftDoorOpen ? 'Close Left Door' : 'Open Left Door'}
+                        </button>
+                        <button
+                            onClick={() => {
+                                setRightDoorOpen(prev => {
+                                    const newState = !prev
+                                    animateDoor(wardrobeDoorRightRef.current!, newState, false)
+                                    return newState
+                                })
+                            }}
+                            className="w-full px-3 py-2 rounded-sm font-medium transition-all duration-200 cursor-pointer bg-black text-white hover:bg-gray-800 border border-black"
+                        >
+                            {rightDoorOpen ? 'Close Right Door' : 'Open Right Door'}
+                        </button>
+                    </div>
+                </div>
+
+                <div className="mb-3">
+                    <h4 className="text-black text-xs font-medium mb-2 uppercase tracking-wide">Drawers</h4>
+                    <div className="space-y-2">
+                        <button
+                            onClick={() => {
+                                setDrawer1Open(prev => {
+                                    const newState = !prev
+                                    animateDrawer(drawer1Ref.current!, newState, "drawer1")
+                                    return newState
+                                })
+                            }}
+                            className="w-full px-3 py-2 rounded-sm font-medium transition-all duration-200 cursor-pointer bg-black text-white hover:bg-gray-800 border border-black"
+                        >
+                            {drawer1Open ? 'Close Drawer 1' : 'Open Drawer 1'}
+                        </button>
+                        <button
+                            onClick={() => {
+                                setDrawer2Open(prev => {
+                                    const newState = !prev
+                                    animateDrawer(drawer2Ref.current!, newState, "drawer2")
+                                    return newState
+                                })
+                            }}
+                            className="w-full px-3 py-2 rounded-sm font-medium transition-all duration-200 cursor-pointer bg-black text-white hover:bg-gray-800 border border-black"
+                        >
+                            {drawer2Open ? 'Close Drawer 2' : 'Open Drawer 2'}
+                        </button>
+                        <button
+                            onClick={() => {
+                                setDrawer3Open(prev => {
+                                    const newState = !prev
+                                    animateDrawer(drawer3Ref.current!, newState, "drawer3")
+                                    return newState
+                                })
+                            }}
+                            className="w-full px-3 py-2 rounded-sm font-medium transition-all duration-200 cursor-pointer bg-black text-white hover:bg-gray-800 border border-black"
+                        >
+                            {drawer3Open ? 'Close Drawer 3' : 'Open Drawer 3'}
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 className="text-black text-xs font-medium mb-2 uppercase tracking-wide">Lighting</h4>
+                    <button
+                        onClick={() => setIsLightOn(prev => !prev)}
+                        className="w-full px-3 py-2 rounded-sm font-medium transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 bg-black text-white hover:bg-gray-800 border border-black"
+                    >
+                        <span className={`w-2 h-2 rounded-full ${isLightOn ? 'bg-white' : 'bg-gray-400'}`}></span>
+                        {isLightOn ? 'Turn Off Light' : 'Turn On Light'}
+                    </button>
+                </div>
+            </div>
 
             <div
                 className="fixed pointer-events-none z-50 transition-all duration-150 ease-out"
